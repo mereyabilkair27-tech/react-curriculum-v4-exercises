@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import {
   useRenderCounter,
   RenderCounter,
@@ -5,69 +6,21 @@ import {
 import styles from './BookStats.module.css';
 
 // Book Statistics Component - Expensive calculations run unnecessarily
-function BookStats({ books }) {
-  const { count } = useRenderCounter('BookStats');
+function calculateStats({ books }) {
+  const startTime = performance.now();
 
-  // TODO #4: Optimize these expensive calculations with useMemo
-  // These calculations run every time the component renders,
-  // even when the books array hasn't changed
-  const calculateStats = () => {
+  // Add some artificial computational load to make timing more visible
+  // do not remove!
+  let dummy = 0;
+  for (let i = 0; i < 10000; i++) {
     // eslint-disable-next-line react-hooks/purity
-    const startTime = performance.now();
+    dummy += Math.random();
+  }
 
-    // Add some artificial computational load to make timing more visible
-    // do not remove!
-    let dummy = 0;
-    for (let i = 0; i < 10000; i++) {
-      // eslint-disable-next-line react-hooks/purity
-      dummy += Math.random();
-    }
+  const totalBooks = books.length;
 
-    const totalBooks = books.length;
-
-    // Handle empty books array
-    if (totalBooks === 0) {
-      // eslint-disable-next-line react-hooks/purity
-      const endTime = performance.now();
-      const calculationTime = endTime - startTime;
-      const microseconds = calculationTime * 1000;
-      console.log(
-        `📊 Stats calculation took: ${calculationTime.toFixed(4)}ms (${microseconds.toFixed(2)}μs)`
-      );
-
-      return {
-        totalBooks: 0,
-        averageRating: '0.0',
-        averagePages: 0,
-        averagePrice: '0.00',
-        highestRated: 'No books available',
-        oldestBook: 'No books available',
-        calculationTime: calculationTime.toFixed(4),
-        microseconds: microseconds.toFixed(2),
-        _dummy: dummy,
-      };
-    }
-
-    const averageRating =
-      books.reduce((sum, book) => sum + book.rating, 0) / totalBooks;
-    const averagePages = Math.round(
-      books.reduce((sum, book) => sum + book.pages, 0) / totalBooks
-    );
-    const averagePrice =
-      books.reduce((sum, book) => sum + book.price, 0) / totalBooks;
-    const highestRated = books.reduce((prev, current) =>
-      prev.rating > current.rating ? prev : current
-    );
-    const oldestBook = books.reduce((prev, current) =>
-      prev.publishYear < current.publishYear ? prev : current
-    );
-
-    // More computational work to simulate expensive operations
-    // do not remove!
-    for (let i = 0; i < 10000; i++) {
-      dummy += Math.sqrt(i);
-    }
-
+  // Handle empty books array
+  if (totalBooks === 0) {
     // eslint-disable-next-line react-hooks/purity
     const endTime = performance.now();
     const calculationTime = endTime - startTime;
@@ -77,19 +30,62 @@ function BookStats({ books }) {
     );
 
     return {
-      totalBooks,
-      averageRating: averageRating.toFixed(1),
-      averagePages,
-      averagePrice: averagePrice.toFixed(2),
-      highestRated: highestRated.title,
-      oldestBook: `${oldestBook.title} (${oldestBook.publishYear})`,
+      totalBooks: 0,
+      averageRating: '0.0',
+      averagePages: 0,
+      averagePrice: '0.00',
+      highestRated: 'No books available',
+      oldestBook: 'No books available',
       calculationTime: calculationTime.toFixed(4),
       microseconds: microseconds.toFixed(2),
-      _dummy: dummy, // Prevent optimization from removing our timing code
+      _dummy: dummy,
     };
-  };
+  }
 
-  const stats = calculateStats();
+  const averageRating =
+    books.reduce((sum, book) => sum + book.rating, 0) / totalBooks;
+  const averagePages = Math.round(
+    books.reduce((sum, book) => sum + book.pages, 0) / totalBooks
+  );
+  const averagePrice =
+    books.reduce((sum, book) => sum + book.price, 0) / totalBooks;
+  const highestRated = books.reduce((prev, current) =>
+    prev.rating > current.rating ? prev : current
+  );
+  const oldestBook = books.reduce((prev, current) =>
+    prev.publishYear < current.publishYear ? prev : current
+  );
+
+  // More computational work to simulate expensive operations
+  // do not remove!
+  for (let i = 0; i < 10000; i++) {
+    dummy += Math.sqrt(i);
+  }
+
+  // eslint-disable-next-line react-hooks/purity
+  const endTime = performance.now();
+  const calculationTime = endTime - startTime;
+  const microseconds = calculationTime * 1000;
+  console.log(
+    `📊 Stats calculation took: ${calculationTime.toFixed(4)}ms (${microseconds.toFixed(2)}μs)`
+  );
+
+  return {
+    totalBooks,
+    averageRating: averageRating.toFixed(1),
+    averagePages,
+    averagePrice: averagePrice.toFixed(2),
+    highestRated: highestRated.title,
+    oldestBook: `${oldestBook.title} (${oldestBook.publishYear})`,
+    calculationTime: calculationTime.toFixed(4),
+    microseconds: microseconds.toFixed(2),
+    _dummy: dummy, // Prevent optimization from removing our timing code
+  };
+}
+
+function BookStats({ books }) {
+  const { count } = useRenderCounter('BookStats');
+  const stats = useMemo(() => calculateStats({ books }), [books]);
 
   return (
     <div className={styles.statsContainer}>
