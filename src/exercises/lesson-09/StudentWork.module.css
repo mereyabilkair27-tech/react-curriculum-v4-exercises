@@ -671,3 +671,31 @@
     padding: 20px;
   }
 }
+
+.question-content input {
+  width: 100%;
+  padding: 10px;
+  margin-bottom: 10px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-size: 1rem;
+  box-sizing: border-box;
+}
+
+.option-item input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-size: 0.9rem;
+}
+
+.option-item button {
+  margin-left: 8 px;
+}
+
+.question-item button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
